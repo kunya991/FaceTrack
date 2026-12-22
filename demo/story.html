@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} — FaceTrack</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#252525;font:17px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header,footer,.top{display:flex;align-items:center;justify-content:space-between}
+header{background:#282827;color:white;padding:0 5%;height:56px;font-size:15px}
+header b{font: bold 22px Arial;letter-spacing:-1px;margin-right:28px}
+header b:before{content:"";display:inline-block;width:19px;height:17px;background:repeating-linear-gradient(110deg,#ff943d 0 4px,transparent 4px 7px);margin-right:9px}
+header span:last-child{color:#ffb573}main{width:88%;max-width:1150px;margin:36px auto}
+.top{border-bottom:2px solid;padding-bottom:19px}h1{font:600 30px "Segoe UI";margin:0}
+time{font:24px Consolas}small,p{color:#625f59;font-size:16px}
+h2{font-size:22px;font-weight:600;margin:24px 0 12px}table{width:100%;border-collapse:collapse;text-align:left;background:white}
+th,td{border-bottom:1px solid #ccc9c2;padding:14px 16px}th{font-size:15px;font-weight:500;background:#ebe9e3}
+td:last-child,th:last-child{text-align:right}tbody tr:hover{background:#fff2d9}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);margin:15px 0 25px}
+.grid div{font:15px Consolas;color:#666}
+.grid i{display:block;margin-top:7px;height:23px;background:#e5e3dc;border-right:1px solid #faf9f6}
+.grid .worked i{background:#e37a28}.grid div:nth-child(5){color:#a64800;font-weight:bold}
+footer{margin-top:25px;gap:20px}button{font:600 17px "Segoe UI";padding:11px 23px;border:1px solid #262624;background:#333330;color:white;cursor:pointer;white-space:nowrap;border-radius:3px}
+button:hover{background:#111}button:active{transform:translateY(1px);background:#934006}
+details{margin-top:18px}summary{cursor:pointer;color:#71400e;width:max-content;padding:5px 0}summary:hover{text-decoration:underline}
+summary+div{padding:12px 0;font:17px Consolas}tfoot{font-weight:bold;background:#efede7}
+@media(max-width:800px){footer,.top{align-items:start;flex-direction:column}header span:first-child{font-size:0}main{overflow:auto}table{font-size:14px}td,th{padding:9px}.grid div{font-size:12px}}
+</style>
+<header><span><b>FaceTrack</b>Учёт рабочего времени</span><span>Деморежим · камера отключена</span></header>
+<main><div class="top"><h1>{% if step >= 5 %}{{ title }}{% else %}Терминал регистрации{% endif %}</h1>
+{% if step < 5 %}<div>{{ day }} апреля 2026 &nbsp; &nbsp; <time>{{ hour }}</time></div>{% else %}Администратор{% endif %}</div>
+{% if step < 5 %}
+<h2>{{ title }}</h2>
+<table><thead><tr><th>Сотрудник</th><th>Смена</th><th>Вход</th><th>Выход</th><th>Отработано</th></tr></thead>
+<tbody><tr><td>{% if step %}{{ rows.0.0 }}{% else %}—{% endif %}</td><td>Ночная</td><td>{% if step >= 2 %}{{ rows.0.1 }}{% else %}—{% endif %}</td><td>{% if step == 4 %}{{ rows.0.2 }}{% else %}—{% endif %}</td><td>{% if step == 4 %}{{ rows.0.3 }}{% elif step == 3 %}8 ч 00 мин{% elif step == 2 %}0 ч 00 мин{% else %}—{% endif %}</td></tr></tbody></table>
+<h2>12–13 апреля &nbsp; <small>Ночная смена</small></h2>
+<div class="grid">{% for t in hours %}<div {% if step >= 3 and forloop.counter > 2 and forloop.counter < 11 or step == 2 and forloop.counter == 3 %}class="worked"{% endif %}>{{ t }}<i {% if step == 2 and forloop.counter == 3 %}style="background:linear-gradient(90deg,#e37a28 4px,#e5e3dc 4px)"{% endif %}></i></div>{% endfor %}</div>
+{% else %}
+<h2>12–13 апреля 2026 &nbsp; <small>Все сотрудники</small></h2>
+<table><thead><tr><th>Сотрудник</th><th>Вход</th><th>Выход</th><th>Отработано</th></tr></thead><tbody>
+{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+{% if step == 6 %}<tfoot><tr><td colspan="3">Итого за две закрытые смены</td><td>{{ total }}</td></tr></tfoot>{% endif %}</table>
+{% endif %}
+{% if step >= 2 %}<details><summary>Журнал отметок · {{ rows.0.0 }}</summary><div>12.04 &nbsp; 22:00 &nbsp; Начало смены{% if step >= 4 %}<br>13.04 &nbsp; 06:00 &nbsp; Завершение смены{% endif %}</div></details>{% endif %}
+<footer><p>{{ note }}</p><form method="post">{% csrf_token %}<input type="hidden" name="stage" value="{{ stage }}"><button>{{ action }}</button></form></footer></main></html>

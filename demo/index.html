@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FaceTrack · Демонстрация</title>
+<style>
+*{box-sizing:border-box}body{background:#eff5f3;color:#132f31;font:16px/1.5 "Segoe UI",sans-serif;margin:0}
+main{max-width:940px;margin:6vh auto;padding:24px}header,button{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #c2d6cf;padding-bottom:22px;font-size:21px}small{font-size:13px;font-weight:600}
+header small{background:#d2ece3;padding:6px 14px;border-radius:20px;color:#095a49}
+h1{font-size:clamp(28px,5vw,44px);margin:38px 0 4px;line-height:1.15;letter-spacing:-1px}
+p{margin:0 0 25px;color:#466462}.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:20px}
+button,article{border-radius:16px;padding:17px 22px}button{cursor:pointer;width:100%;text-align:left;font:inherit;border:1px solid #d6e3df;background:white;color:inherit}
+button+button{margin-top:10px}button:hover,[aria-pressed=true]{border-color:#16866c;background:#d9f6ed}
+button span{font-size:13px;display:block;color:#4a6664}article{background:#103b3b;color:white;padding:30px}
+article small{color:#7fe6c7}article p{color:#d3e7e5}h2{margin:10px 0 18px;font-size:28px}
+dl{display:grid;grid-template-columns:auto auto;gap:14px;margin:0}dt,dd{border-top:1px solid #35605e;padding-top:14px;margin:0}
+dd{text-align:right;font-weight:600}a{color:#a6f2d9}footer{margin-top:18px;font-size:14px;color:#466462}
+@media(max-width:680px){.grid{grid-template-columns:1fr}main{margin:0;padding:16px}article{padding:20px}}
+</style>
+<main><header><b>FaceTrack</b><small>Деморежим</small></header>
+<h1>Учёт рабочих смен</h1><p>Выберите сценарий, чтобы имитировать распознавание лица.</p>
+<div class="grid"><form method="post" action="/#result">{% csrf_token %}
+{% for key,item in cases.items %}<button name="case" value="{{ key }}" aria-pressed="{% if selected == key %}true{% else %}false{% endif %}"><div><b>{{ item.0 }}</b><span>{{ item.1 }}</span></div>→</button>{% endfor %}</form>
+<article id="result" aria-live="polite">
+{% if not selected %}<small>Ожидание выбора</small><h2>Проверка сотрудника</h2><p>Попробуйте ночную смену. Начало и конец приходятся на разные даты.</p>
+{% elif granted %}<small>Имитация · Вход разрешён</small><h2>{{ name }}</h2><dl><dt>Начало</dt><dd>{{ start }}</dd><dt>Конец</dt><dd>{{ end }}</dd><dt>Длительность</dt><dd>{{ duration }}</dd></dl>
+{% else %}<small style="color:#ffbd9c">Имитация · Вход отклонён</small><h2>Нет совпадения</h2><p>Сведения о сменах недоступны. Запись о входе не создана.</p>{% endif %}
+{% if selected %}<br><a href="/">Начать заново</a>{% endif %}</article></div>
+<p><a style="color:#095a49" href="/story/">Пройти ночную смену пошагово →</a></p><footer>Все сотрудники вымышлены. Камера отключена. Данные не записываются в рабочую базу.</footer></main></html>
+
